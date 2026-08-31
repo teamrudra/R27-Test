@@ -8,6 +8,7 @@
 
 #include <math.h>
 #include <stdbool.h>
+#include <stddef.h>
 
 #define PI_F 3.14159265358979323846f
 
@@ -76,11 +77,26 @@ static bool apply_wheel_velocities(struct rover_state *rover,
  */
 enum drive_status drive_to_target(struct rover_state *rover,
                                   const struct coordinate *target) {
-  (void)rover;
-  (void)target;
-
   /* TODO: Implement the differential-drive controller. */
-  return DRIVE_INVALID_INPUT;
+  if (rover == NULL || target == NULL || !isfinite(rover->position.latitude) ||
+      !isfinite(rover->position.longitude) || !isfinite(rover->position.altitude) ||
+      !isfinite(rover->heading_rad) || !isfinite(target->latitude) ||
+      !isfinite(target->longitude) || !isfinite(target->altitude)) return DRIVE_INVALID_INPUT;
+  for (int step = 0; step < MAX_DRIVE_STEPS; ++step) {
+    float dx = target->longitude - rover->position.longitude;
+    float dy = target->latitude - rover->position.latitude;
+    float distance = hypotf(dx, dy);
+    if (distance <= TARGET_TOLERANCE) return DRIVE_REACHED_TARGET;
+    float error = normalize_angle(atan2f(dy, dx) - rover->heading_rad);
+    float angular = fmaxf(-MAX_ANGULAR_VELOCITY, fminf(MAX_ANGULAR_VELOCITY, HEADING_GAIN * error));
+    float linear = fabsf(error) > 0.35f ? 0.0f : fminf(MAX_LINEAR_VELOCITY, distance * 1.5f);
+    struct wheel_velocity velocity = {(linear - angular * WHEEL_SEPARATION / 2.0f) / WHEEL_RADIUS,
+                                      (linear + angular * WHEEL_SEPARATION / 2.0f) / WHEEL_RADIUS};
+    float maximum = fmaxf(fabsf(velocity.left), fabsf(velocity.right));
+    if (maximum > MAX_WHEEL_VELOCITY) { velocity.left *= MAX_WHEEL_VELOCITY / maximum; velocity.right *= MAX_WHEEL_VELOCITY / maximum; }
+    if (!apply_wheel_velocities(rover, velocity)) return DRIVE_INVALID_COMMAND;
+  }
+  return DRIVE_MAX_STEPS_EXCEEDED;
 }
 
 static float normalize_angle(float angle) {

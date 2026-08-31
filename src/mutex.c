@@ -3,8 +3,14 @@
 #include <pthread.h>
 #include <stdint.h>
 #include <unistd.h>
+#include <errno.h>
 
 #include "read.h"
+
+static void wait_for_resource(sem_t *resource){
+    while(sem_wait(resource) != 0 && errno == EINTR){
+    }
+}
 
 int rwlock_init(ReadWrite_Lock *rw){
     rw->reader = 0;
@@ -46,8 +52,8 @@ void reader_enter(ReadWrite_Lock *lock){
 
     lock->reader++;
 
-    if (lock->reader != 1) {
-        // TODO: Complete reader entry logic
+    if (lock->reader == 1) {
+        wait_for_resource(&lock->resource);
     }
 
     pthread_mutex_unlock(&lock->reader_count);
@@ -87,7 +93,7 @@ void reader_exit(ReadWrite_Lock *rw){
  */
 void writer_enter(ReadWrite_Lock *lock){
     pthread_mutex_lock(&lock->writer_count);
-    sem_wait(&lock->resource);
+    wait_for_resource(&lock->resource);
 }
 
 /*

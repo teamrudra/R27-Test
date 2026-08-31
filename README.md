@@ -78,3 +78,36 @@ https://forms.gle/A8CaByv4ohfrCmmWA
 <p align="center">
   <img src="https://github.com/teamrudra/r25-test/blob/main/datasheets/feynman-simple.jpg" width="600" height="600"/>
 </p>
+
+
+My Approach
+
+First, I went through the files and the comments to understand how the data
+moves in the project. The coordinates are read from the input file, encoded,
+placed in the shared buffer, decoded by a consumer, sent to the queue, and then
+used by the rover controller.
+
+For encoding and decoding, I used COBS logic so that binary coordinate data can
+be sent safely even when it contains zero bytes. I added checks for null
+pointers, invalid input, incomplete data, and small output buffers.
+
+For the multithreading part, I used the mutexes, semaphores, and condition
+variable that were already given in the project. The producer stores one
+message in the shared buffer and the consumers wait until a message is
+available. Once one consumer takes the message, it is removed from the shared
+buffer so that the same coordinate is not processed twice. The decoded message
+is then sent to the queue for the drive thread.
+
+For the rover, I calculated the distance and direction from the rover's current
+position to the target. I normalized the heading error so the rover takes the
+shorter turn, calculated left and right wheel velocities, and limited the wheel
+speed to a safe value. The rover keeps moving until it reaches the target or
+the maximum number of steps is reached.
+
+I used an AI coding assistant to understand the TODO comments, check the COBS
+logic, and find possible synchronization and buffer issues. I reviewed the
+suggested changes and kept the same structure that was already present in the
+project while completing the missing parts.
+
+I was able to run syntax checks for the encoding and drive files. The full build
+needs to be run on a system with CMake and POSIX pthread/semaphore support.
