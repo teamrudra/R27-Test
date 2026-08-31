@@ -109,5 +109,8 @@ logic, and find possible synchronization and buffer issues. I reviewed the
 suggested changes and kept the same structure that was already present in the
 project while completing the missing parts.
 
-I was able to run syntax checks for the encoding and drive files. The full build
-needs to be run on a system with CMake and POSIX pthread/semaphore support.
+I used CODEX as my agent as it worked directly into the vscode and i have been 
+using it for some time now so yeah it really helped me with all the explainantion 
+and understanding of the whole code base.I have worked on actuators and sensor 
+integration but working with SLAM and autonomous navigathion and path planning 
+is a venture for me too.
