@@ -14,10 +14,10 @@
  * Defines
  ****************************************************************************/
 
-#define ENCODE_DST_BUF_LEN_MAX(SRC_LEN)            (((SRC_LEN) == 0u) ? 1u : ((SRC_LEN) + (((SRC_LEN) + 253u) / 254u)))
+#define ENCODE_DST_BUF_LEN_MAX(SRC_LEN)            ((SRC_LEN) + ((SRC_LEN) / 254u) + 1u)
 #define DECODE_DST_BUF_LEN_MAX(SRC_LEN)            (((SRC_LEN) == 0u) ? 0u : ((SRC_LEN) - 1u))
 
-#define ENCODE_SRC_OFFSET(SRC_LEN)                 (((SRC_LEN) + 253u)/254u)
+#define ENCODE_SRC_OFFSET(SRC_LEN)                 (((SRC_LEN) / 254u) + 1u)
 
 
 /*****************************************************************************
